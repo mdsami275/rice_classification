@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Rice Variety Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Rice Variety Classification</h1>
+        <p>Upload an image of a rice grain to classify its variety.</p>
+        
+        <form action="/" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" class="file-input" required>
+            <button type="submit" class="predict-btn">Classify Rice</button>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result-container">
+            <h2>Prediction Result:</h2>
+            
+            {% if img_path %}
+            <div class="image-box">
+                <img src="{{ url_for('static', filename=img_path) }}" alt="Uploaded Image">
+            </div>
+            {% endif %}
+            
+            <p class="prediction">{{ prediction_text }}</p>
+            <p class="confidence">{{ confidence_text }}</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

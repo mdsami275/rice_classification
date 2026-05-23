@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 Advanced Rice Variety Classifier</title>
+    <!-- Link to the updated CSS file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Rice Variety Classification</h1>
+            <p>Upload an image of a rice grain to classify its variety using AI.</p>
+        </header>
+
+        <!-- Image Preview Area -->
+        <div id="imagePreviewContainer" class="image-preview-container" style="display: none;">
+            <img id="imagePreview" src="#" alt="Image Preview"/>
+            <span id="fileName" class="file-name"></span>
+            <button id="clearButton" class="clear-btn" type="button">Clear Image</button>
+        </div>
+
+        <!-- File Upload Form -->
+        <form id="uploadForm" action="/" method="post" enctype="multipart/form-data">
+            <label for="fileInput" class="file-input-label">
+                <span>Click to Select Image</span>
+                <input type="file" id="fileInput" name="file" accept="image/png, image/jpeg, image/jpg" required>
+            </label>
+            <button type="submit" id="predictButton" class="predict-btn">Classify Rice</button>
+        </form>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+            <div class="spinner"></div>
+            <p>Classifying...</p>
+        </div>
+
+        <!-- Prediction Result Area -->
+        {% if prediction_text %}
+        <div id="resultContainer" class="result-container">
+            <h2>Prediction Result:</h2>
+            {% if filename %}
+            <div class="image-box">
+                <!-- Display the processed image from the server -->
+                <img src="{{ url_for('uploaded_file', filename=filename) }}" alt="Uploaded Image">
+            </div>
+            {% endif %}
+            <p class="prediction">{{ prediction_text }}</p>
+            <p class="confidence">{{ confidence_text }}</p>
+            <!-- Button to make another prediction -->
+            <button onclick="window.location.href='/'" class="predict-btn">Classify Another</button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- JavaScript for Preview, Loading, and Reset -->
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileNameDisplay = document.getElementById('fileName');
+        const uploadForm = document.getElementById('uploadForm');
+        const predictButton = document.getElementById('predictButton');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const resultContainer = document.getElementById('resultContainer');
+        const clearButton = document.getElementById('clearButton');
+        const fileInputLabel = document.querySelector('.file-input-label'); // Get the label
+
+        // Show image preview when a file is selected
+        fileInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    fileNameDisplay.textContent = file.name;
+                    imagePreviewContainer.style.display = 'block';
+                    fileInputLabel.style.display = 'none'; // Hide the original input label
+                    predictButton.style.display = 'inline-block'; // Ensure predict button is visible
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Show loading indicator on form submission
+        uploadForm.addEventListener('submit', function() {
+            // Hide preview and predict button, show loading
+            imagePreviewContainer.style.display = 'none';
+            predictButton.style.display = 'none';
+            loadingIndicator.style.display = 'flex';
+            // Hide results if they were previously shown
+            if (resultContainer) {
+                resultContainer.style.display = 'none';
+            }
+        });
+        
+        // Clear the image preview and file input
+        clearButton.addEventListener('click', function() {
+            fileInput.value = ''; // Clear the file input
+            imagePreview.src = '#'; // Reset image source
+            fileNameDisplay.textContent = '';
+            imagePreviewContainer.style.display = 'none'; // Hide preview
+            fileInputLabel.style.display = 'block'; // Show the original input label again
+            predictButton.style.display = 'inline-block'; // Ensure predict button is visible
+        });
+
+        // If results are shown on page load, hide the form and preview initially
+        if (resultContainer) {
+             uploadForm.style.display = 'none';
+             imagePreviewContainer.style.display = 'none';
+             fileInputLabel.style.display = 'none';
+        }
+
+    </script>
+</body>
+</html>
